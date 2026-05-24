@@ -54,9 +54,6 @@ export class ConfigService {
     //   this.loadEnvironmentVariables();
     // }
 
-    if (this.config.LOG_FILE) {
-      process.env.LOG_FILE = this.config.LOG_FILE;
-    }
     if (this.config.LOG) {
       process.env.LOG = this.config.LOG;
     }

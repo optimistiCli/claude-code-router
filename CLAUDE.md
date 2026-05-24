@@ -107,16 +107,10 @@ Configuration validation:
 
 ### 6. Logging System
 
-Two separate logging systems:
-
 **Server-level logs** (pino):
 - Location: `~/.claude-code-router/logs/ccr-*.log`
 - Content: HTTP requests, API calls, server events
-- Configuration: `LOG_LEVEL` (fatal/error/warn/info/debug/trace)
-
-**Application-level logs**:
-- Location: `~/.claude-code-router/claude-code-router.log`
-- Content: Routing decisions, business logic events
+- Configuration: `LOG_LEVEL` (fatal/error/warn/info/debug/trace), `LOG_OUTPUT` (file/stdout/stderr)
 
 ## CLI Commands
 
