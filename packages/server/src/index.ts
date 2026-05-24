@@ -149,16 +149,32 @@ async function getServer(options: RunOptions = {}) {
       if (config.LOG === undefined) {
         config.LOG = true;
       }
-      loggerConfig = {
-        level: config.LOG_LEVEL || "debug",
-        stream: createStream(generator, {
-          path: HOME_DIR,
-          maxFiles: 3,
-          interval: "1d",
-          compress: false,
-          maxSize: "50M"
-        }),
-      };
+      // Determine log output destination
+      const logOutput = config.LOG_OUTPUT || "file";
+
+      if (logOutput === "stdout") {
+        loggerConfig = {
+          level: config.LOG_LEVEL || "debug",
+          stream: process.stdout,
+        };
+      } else if (logOutput === "stderr") {
+        loggerConfig = {
+          level: config.LOG_LEVEL || "debug",
+          stream: process.stderr,
+        };
+      } else {
+        // Default to file output with rotation
+        loggerConfig = {
+          level: config.LOG_LEVEL || "debug",
+          stream: createStream(generator, {
+            path: HOME_DIR,
+            maxFiles: 3,
+            interval: "1d",
+            compress: false,
+            maxSize: "50M"
+          }),
+        };
+      }
     } else {
       loggerConfig = false;
     }
