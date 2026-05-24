@@ -7,6 +7,6 @@ overrides:
   "@types/react-dom": 19.2.3
 
 allowedBuilds:
-  - core-js-pure
-  - core-js
-  - esbuild
+  core-js-pure: true
+  core-js: true
+  esbuild: true
