@@ -5,3 +5,8 @@ packages:
 overrides:
   "@types/react": 19.2.15
   "@types/react-dom": 19.2.3
+
+allowedBuilds:
+  - core-js-pure
+  - core-js
+  - esbuild
