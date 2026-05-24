@@ -1,11 +1,11 @@
-import { existsSync } from "fs";
+import { existsSync, unlinkSync } from "fs";
 import { writeFile } from "fs/promises";
 import { homedir } from "os";
 import { join } from "path";
 import { initConfig, initDir } from "./utils";
 import { createServer } from "./server";
 import { apiKeyAuth } from "./middleware/auth";
-import { CONFIG_FILE, HOME_DIR, listPresets } from "@CCR/shared";
+import { CONFIG_FILE, HOME_DIR, listPresets, PID_FILE, REFERENCE_COUNT_FILE } from "@CCR/shared";
 import { createStream } from 'rotating-file-stream';
 import { sessionUsageCache } from "@musistudio/llms";
 import { SSEParserTransform } from "./utils/SSEParser.transform";
@@ -456,6 +456,17 @@ async function run() {
 
     return { success: true, message: "Service restart initiated" }
   });
+
+  // Clean up PID and reference count files on graceful shutdown
+  server.app.addHook("onClose", async () => {
+    try {
+      if (existsSync(PID_FILE)) unlinkSync(PID_FILE);
+    } catch {}
+    try {
+      if (existsSync(REFERENCE_COUNT_FILE)) unlinkSync(REFERENCE_COUNT_FILE);
+    } catch {}
+  });
+
   await server.start();
 }
 
