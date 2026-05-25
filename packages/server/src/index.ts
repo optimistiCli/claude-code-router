@@ -437,10 +437,12 @@ async function getServer(options: RunOptions = {}) {
 
   // Add global error handlers to prevent the service from crashing
   process.on("uncaughtException", (err) => {
+    process.stderr.write(`[CCR-SHUTDOWN] uncaughtException: ${(err as any)?.message || err}\n`);
     serverInstance.app.log.error("Uncaught exception:", err);
   });
 
   process.on("unhandledRejection", (reason, promise) => {
+    process.stderr.write(`[CCR-SHUTDOWN] unhandledRejection: ${(reason as any)?.message || reason}\n`);
     serverInstance.app.log.error("Unhandled rejection at:", promise, "reason:", reason);
   });
 
@@ -459,12 +461,32 @@ async function run() {
 
   // Clean up PID and reference count files on graceful shutdown
   server.app.addHook("onClose", async () => {
+    process.stderr.write("[CCR-SHUTDOWN] onClose hook entered\n");
     try {
-      if (existsSync(PID_FILE)) unlinkSync(PID_FILE);
-    } catch {}
+      process.stderr.write(`[CCR-SHUTDOWN] checking PID_FILE: ${PID_FILE}, exists: ${existsSync(PID_FILE)}\n`);
+      if (existsSync(PID_FILE)) {
+        process.stderr.write("[CCR-SHUTDOWN] unlinking PID_FILE...\n");
+        unlinkSync(PID_FILE);
+        process.stderr.write("[CCR-SHUTDOWN] PID_FILE unlinked successfully\n");
+      } else {
+        process.stderr.write("[CCR-SHUTDOWN] PID_FILE not found, nothing to unlink\n");
+      }
+    } catch (err: any) {
+      process.stderr.write(`[CCR-SHUTDOWN] PID_FILE cleanup failed: ${err.message}\n`);
+    }
     try {
-      if (existsSync(REFERENCE_COUNT_FILE)) unlinkSync(REFERENCE_COUNT_FILE);
-    } catch {}
+      process.stderr.write(`[CCR-SHUTDOWN] checking REFERENCE_COUNT_FILE: ${REFERENCE_COUNT_FILE}, exists: ${existsSync(REFERENCE_COUNT_FILE)}\n`);
+      if (existsSync(REFERENCE_COUNT_FILE)) {
+        process.stderr.write("[CCR-SHUTDOWN] unlinking REFERENCE_COUNT_FILE...\n");
+        unlinkSync(REFERENCE_COUNT_FILE);
+        process.stderr.write("[CCR-SHUTDOWN] REFERENCE_COUNT_FILE unlinked successfully\n");
+      } else {
+        process.stderr.write("[CCR-SHUTDOWN] REFERENCE_COUNT_FILE not found, nothing to unlink\n");
+      }
+    } catch (err: any) {
+      process.stderr.write(`[CCR-SHUTDOWN] REFERENCE_COUNT_FILE cleanup failed: ${err.message}\n`);
+    }
+    process.stderr.write("[CCR-SHUTDOWN] onClose hook completed\n");
   });
 
   await server.start();

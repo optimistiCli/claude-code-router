@@ -247,13 +247,27 @@ class Server {
       this.app.log.info(`🚀 LLMs API server listening on ${address}`);
 
       const shutdown = async (signal: string) => {
+        process.stderr.write(`[CCR-SHUTDOWN] shutdown() called for ${signal}\n`);
         this.app.log.info(`Received ${signal}, shutting down gracefully...`);
-        await this.app.close();
+        process.stderr.write("[CCR-SHUTDOWN] calling app.close()...\n");
+        try {
+          await this.app.close();
+          process.stderr.write("[CCR-SHUTDOWN] app.close() completed successfully\n");
+        } catch (err: any) {
+          process.stderr.write(`[CCR-SHUTDOWN] app.close() threw: ${err.message}\n`);
+        }
+        process.stderr.write("[CCR-SHUTDOWN] calling process.exit(0)\n");
         process.exit(0);
       };
 
-      process.on("SIGINT", () => shutdown("SIGINT"));
-      process.on("SIGTERM", () => shutdown("SIGTERM"));
+      process.on("SIGINT", () => {
+        process.stderr.write("[CCR-SHUTDOWN] SIGINT received in signal handler\n");
+        shutdown("SIGINT");
+      });
+      process.on("SIGTERM", () => {
+        process.stderr.write("[CCR-SHUTDOWN] SIGTERM received in signal handler\n");
+        shutdown("SIGTERM");
+      });
     } catch (error) {
       this.app.log.error(`Error starting server: ${error}`);
       process.exit(1);
